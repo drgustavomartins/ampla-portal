@@ -130,8 +130,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isStudent = user?.role === "student";
   // Trial flag: role 'trial' OU student rebaixado (planKey null/tester).
   // Trial é vitalício para navegação; conteúdo continua gated (2 aulas/módulo).
+  // Importante: NÃO usar isLifetimePlan aqui — planos pagos com prazo
+  // (ex.: plataforma_anual) não são vitalícios, mas também não são trial.
+  // Trial = sem plano pago (planKey vazio ou "tester").
   const isTrial = user?.role === "trial"
-    || (user?.role === "student" && !isLifetimePlan(user?.planKey));
+    || (user?.role === "student" && (!user?.planKey || user?.planKey === "tester"));
   const trialDaysLeft = isTrial && user?.accessExpiresAt
     ? Math.max(0, Math.ceil((new Date(user.accessExpiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
     : null;
