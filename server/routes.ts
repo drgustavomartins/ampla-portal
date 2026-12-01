@@ -313,6 +313,10 @@ function authenticateRequest(req: Request): { userId: number; role: string } | n
   }
 }
 
+// Exceção do visualizador (dez/2026): o admin_viewer pode aprovar e provisionar
+// alunos. Todas as outras escritas continuam bloqueadas.
+const VIEWER_ALLOWED_WRITE = /^\/api\/admin\/students\/\d+\/(approve|provision)$/;
+
 // Require any admin (admin or super_admin)
 function requireAdmin(req: Request, res: Response): { userId: number; role: string } | null {
   const auth = authenticateRequest(req);
@@ -320,8 +324,8 @@ function requireAdmin(req: Request, res: Response): { userId: number; role: stri
     res.status(401).json({ message: "Não autorizado" });
     return null;
   }
-  // Administrador visualizador: só leitura.
-  if (auth.role === "admin_viewer" && req.method !== "GET" && req.method !== "HEAD") {
+  // Administrador visualizador: só leitura (exceto aprovar/provisionar alunos).
+  if (auth.role === "admin_viewer" && req.method !== "GET" && req.method !== "HEAD" && !VIEWER_ALLOWED_WRITE.test(req.path)) {
     res.status(403).json({ message: "Conta de visualização: esta ação não é permitida." });
     return null;
   }
@@ -426,6 +430,7 @@ export async function registerRoutes(server: Server, app: Express) {
     const allowed =
       /^\/api\/auth\/(login|logout|profile)$/.test(req.path) ||
       req.path === "/api/profile" ||
+      VIEWER_ALLOWED_WRITE.test(req.path) ||
       new RegExp(`^/api/(progress|supplementary-progress)/${a.userId}/`).test(req.path);
     if (allowed) return next();
     return res.status(403).json({ message: "Conta de visualização: esta ação não é permitida." });

@@ -1645,7 +1645,7 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-background overflow-x-hidden">
       {isReadOnlyAdmin && (
         <div className="bg-gold/15 text-gold text-xs sm:text-sm text-center px-4 py-2 border-b border-gold/30">
-          Modo visualização — você pode consultar tudo, mas alterações estão desativadas para esta conta.
+          Modo visualização — você pode consultar tudo e aprovar/liberar alunos; as demais alterações estão desativadas para esta conta.
         </div>
       )}
       {/* ─── Top bar ─── */}
