@@ -315,7 +315,19 @@ function authenticateRequest(req: Request): { userId: number; role: string } | n
 
 // Exceção do visualizador (dez/2026): o admin_viewer pode aprovar e provisionar
 // alunos. Todas as outras escritas continuam bloqueadas.
-const VIEWER_ALLOWED_WRITE = /^\/api\/admin\/students\/\d+\/(approve|provision)$/;
+// Inclui o fluxo de "Salvar" do aluno no painel (PATCH do aluno + módulos +
+// categorias de materiais). DELETE e demais rotas seguem bloqueados.
+const VIEWER_ALLOWED_WRITE = {
+  test(req: { method: string; path: string }): boolean {
+    const p = req.path;
+    if (req.method === "POST") return /^\/api\/admin\/students\/\d+\/(approve|provision)$/.test(p);
+    if (req.method === "PATCH") return /^\/api\/admin\/students\/\d+$/.test(p);
+    if (req.method === "PUT") return /^\/api\/admin\/students\/\d+\/(modules|material-categories)$/.test(p);
+    return false;
+  },
+};
+// Campos que o visualizador NÃO pode alterar no PATCH do aluno.
+const VIEWER_BLOCKED_FIELDS = new Set(["email", "clinicalPracticeHours", "clinicalObservationHours", "planAmountPaid"]);
 
 // Require any admin (admin or super_admin)
 function requireAdmin(req: Request, res: Response): { userId: number; role: string } | null {
@@ -325,7 +337,7 @@ function requireAdmin(req: Request, res: Response): { userId: number; role: stri
     return null;
   }
   // Administrador visualizador: só leitura (exceto aprovar/provisionar alunos).
-  if (auth.role === "admin_viewer" && req.method !== "GET" && req.method !== "HEAD" && !VIEWER_ALLOWED_WRITE.test(req.path)) {
+  if (auth.role === "admin_viewer" && req.method !== "GET" && req.method !== "HEAD" && !VIEWER_ALLOWED_WRITE.test(req)) {
     res.status(403).json({ message: "Conta de visualização: esta ação não é permitida." });
     return null;
   }
@@ -430,7 +442,7 @@ export async function registerRoutes(server: Server, app: Express) {
     const allowed =
       /^\/api\/auth\/(login|logout|profile)$/.test(req.path) ||
       req.path === "/api/profile" ||
-      VIEWER_ALLOWED_WRITE.test(req.path) ||
+      VIEWER_ALLOWED_WRITE.test(req) ||
       new RegExp(`^/api/(progress|supplementary-progress)/${a.userId}/`).test(req.path);
     if (allowed) return next();
     return res.status(403).json({ message: "Conta de visualização: esta ação não é permitida." });
@@ -4127,6 +4139,7 @@ Este conteúdo é de caráter educativo e destinado a profissionais de saúde ha
       'planKey', 'planPaidAt', 'planAmountPaid', 'moduleContentExpiresAt'];
     const updateData: any = {};
     for (const key of allowedFields) {
+      if (auth.role === "admin_viewer" && VIEWER_BLOCKED_FIELDS.has(key)) continue;
       if (req.body[key] !== undefined) {
         if (key === "phone") {
           updateData[key] = sanitizePhone(req.body[key]);
