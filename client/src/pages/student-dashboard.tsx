@@ -9,6 +9,7 @@ import { ReferralCard } from "@/components/ReferralCard";
 import { Check as CheckIcon, FileCheck, PenLine } from "lucide-react";
 import { TrialPlansToast } from "@/components/TrialPlansToast";
 import { Description } from "@/lib/format-description";
+import { LessonMaterials } from "@/components/lesson-materials";
 import { SupplementaryCompleteButton } from "@/components/SupplementaryCompleteButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -485,6 +486,7 @@ export default function StudentDashboard() {
                     {selectedLesson.description && (
                       <Description text={selectedLesson.description} className="text-sm text-muted-foreground mt-1" />
                     )}
+                    <LessonMaterials title={selectedLesson.title} />
                   </div>
                   {selectedLesson.duration && (
                     <Badge variant="secondary" className="shrink-0 text-xs">

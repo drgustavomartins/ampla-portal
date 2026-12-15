@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Description } from "@/lib/format-description";
+import { LessonMaterials } from "@/components/lesson-materials";
 import {
   BookOpen, Play, CheckCircle2, Circle, Clock, ChevronLeft,
   ChevronRight, Layers, Lock, Paperclip, ExternalLink, ShoppingCart,
@@ -990,6 +991,7 @@ export default function ModulePage() {
                     {selectedLesson.description && (
                       <Description text={selectedLesson.description} className="text-sm text-muted-foreground mt-1" />
                     )}
+                    <LessonMaterials title={selectedLesson.title} />
                   </div>
                   {selectedLesson.duration && (
                     <Badge variant="secondary" className="shrink-0 text-xs">
@@ -1190,6 +1192,7 @@ export default function ModulePage() {
                   {selectedLesson.description && (
                     <Description text={selectedLesson.description} className="text-sm text-muted-foreground mt-1" />
                   )}
+                  <LessonMaterials title={selectedLesson.title} />
                 </div>
                 {selectedLesson.duration && (
                   <Badge variant="secondary" className="shrink-0 text-xs">
